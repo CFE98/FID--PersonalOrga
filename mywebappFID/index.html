@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FID- PersonalOrga</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-color: #1B2A44; /* Dunkelblau */
+    color: #fff;
+}
+
+/* Überschrift */
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #FFA500;
+    letter-spacing: 1px;
+}
+
+/* Abschnittstitel */
+.section-title {
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    color: #FFA500;
+    font-size: 1.2em;
+}
+
+/* Kopf */
+.header-row {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.header-row label {
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#general-header {
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* Eingabefelder */
+#activity, #operator {
+    width: 250px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* Personal-Kacheln */
+#person-list, #external-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    max-width: 1200px;
+    margin: 10px auto 20px auto;
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background-color: #FFA500;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #0D1B2A;
+    font-weight: bold;
+    justify-content: flex-start;
+    transition: all 0.2s;
+}
+
+.person:hover {
+    background-color: #FFB733;
+}
+
+.person input {
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+/* Externe */
+#external-name {
+    padding: 6px;
+    border-radius: 5px;
+    border: none;
+    width: 200px;
+}
+
+/* Buttons */
+button {
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: none;
+    background-color: #FFA500;
+    color: #0D1B2A;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background-color: #FFB733;
+}
+
+/* Zusammenfassung */
+#summary {
+    max-width: 1200px;
+    margin: auto;
+    background-color: #203553;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    color: #fff;
+}
+
+#summary table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+#summary th, #summary td {
+    padding: 6px 10px;
+    border: 1px solid #FFA500;
+    text-align: center;
+    word-wrap: break-word;
+}
+
+#summary th {
+    background-color: #FFA500;
+    color: #0D1B2A;
+}
+
+#summary tr:nth-child(even) {
+    background-color: #1B3B5C;
+}
+
+#summary tr:hover {
+    background-color: #FFB73333;
+}
+
+#summary td:first-child,
+#summary td:nth-child(2) {
+    text-align: left;
+}
+
+#summary td:first-child {
+    color: #FFA500;
+    font-weight: bold;
+}
+
+#total-hours {
+    margin-top: 10px;
+    font-weight: bold;
+    text-align: right;
+    font-size: 1.1em;
+    color: #FFA500;
+}
+
+/* Dropdowns */
+select, input[type="date"] {
+    border-radius: 5px;
+    border: none;
+    padding: 4px;
+    margin-right: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>FID- PersonalOrga</h1>
+
+<!-- Kopfbereich -->
+<div class="section-title">Allgemein</div>
+
+<div id="general-header">
+
+    <div class="header-row">
+        <label>Tätigkeit:
+            <input id="activity" type="text">
+        </label>
+
+        <label>Bearbeiter:
+            <input id="operator" type="text">
+        </label>
+    </div>
+
+    <div class="header-row">
+        <label>Datum Start:
+            <input id="global-start-date" type="date">
+        </label>
+
+        <label>Stunde:
+            <select id="global-start-hour"><option value=""></option></select>
+        </label>
+
+        <label>Minute:
+            <select id="global-start-minute"><option value=""></option></select>
+        </label>
+    </div>
+
+    <div class="header-row">
+        <label>Datum Ende:
+            <input id="global-end-date" type="date">
+        </label>
+
+        <label>Stunde:
+            <select id="global-end-hour"><option value=""></option></select>
+        </label>
+
+        <label>Minute:
+            <select id="global-end-minute"><option value=""></option></select>
+        </label>
+    </div>
+
+</div>
+
+<!-- Personal -->
+<div class="section-title">Feuerwehr-Personal</div>
+<div id="person-list"></div>
+
+<!-- Externe -->
+<div class="section-title">Externe Personen hinzufügen</div>
+
+<div class="header-row">
+    <input id="external-name" type="text" placeholder="Name der externen Person">
+    <button onclick="addExternal()">Hinzufügen</button>
+</div>
+
+<div id="external-list"></div>
+
+<!-- Zusammenfassung -->
+<div id="summary">
+    <table>
+        <thead>
+            <tr>
+                <th>Stunden (h)</th>
+                <th>Name</th>
+                <th>Startdatum & Zeit</th>
+                <th>Enddatum & Zeit</th>
+            </tr>
+        </thead>
+
+        <tbody id="selected-list"></tbody>
+    </table>
+
+    <div id="total-hours">Gesamtstunden: 0 h</div>
+
+    <button id="pdf-button" style="margin-top:15px;">PDF erstellen</button>
+</div>
+
+<!-- JS BEGINNT -->
+<script>
+// ----------------- PERSONALLISTE -----------------
+
+const feuerwehr = [
+"Aicher Johannes","Antlinger Hubert II","Bauer Hubert","Baumgartner Alexander","Baumgartner Simon",
+"Dietach Alois","Dietach Helmut","Doblinger Gerhard","Dunzinger Manuel","Dunzinger Robert","Dunzinger Stefan",
+"Ecker Andreas","Ecker Sandra","Eder Heinz","Eichlberger Christoph","Eichlberger Klaus","Eisterer Wolfgang",
+"Enzlmüller Günther","Falkner David","Falkner Johannes","Falkner Manfred","Falkner Tina","Fent Christoph",
+"Fent Jürgen","Gaisböck Andreas","Grininger David","Grininger Hermann","Grininger Peter","Großfurtner Anja",
+"Großfurtner Elias","Großfurtner Jochen","Haidvogl Christian","Hellmair Daniel","Hellmair Mario",
+"Holzinger Felix","Humer Jakob","Humer Lukas","Humer Michael","Kaufmann Maximilian","Kolmhofer Florian",
+"Kolmhofer Matthias","Kolmhofer Tobias","Kutzenberger Andreas","Kutzenberger Markus","Lauber Christian",
+"Lauber Maximilian","Maier Klaus","Mayrhofer Leopold","Miggisch Florian","Mitterberger Franz",
+"Mitterberger Peter","Mörtlbauer Stephan","Moser Oliver","Ortbauer Christian","Ortbauer Helmut",
+"Osterkorn Franz","Osterkorn Walter jun.","Panhölzl Marco","Razenböck Johannes","Ringer Manfred",
+"Schmid Günther","Sommergruber Rene","Steinböck Ernst","Steinböck Hannes","Wagner Gerhard","Wagner Julian",
+"Wagner Mario","Wagner Markus","Wohlthan Anna","Wohlthan Felix","Wohlthan Johannes","Wöß Holger Johann"
+];
+
+let externe = [];
+let summaryData = {};
+
+const personList = document.getElementById("person-list");
+const externalList = document.getElementById("external-list");
+const selectedList = document.getElementById("selected-list");
+const totalHoursDiv = document.getElementById("total-hours");
+
+// Kopf Elemente
+const globalStartDate = document.getElementById("global-start-date");
+const globalEndDate = document.getElementById("global-end-date");
+const globalStartHour = document.getElementById("global-start-hour");
+const globalStartMinute = document.getElementById("global-start-minute");
+const globalEndHour = document.getElementById("global-end-hour");
+const globalEndMinute = document.getElementById("global-end-minute");
+
+// Heute vorbelegen
+const today = new Date().toISOString().split("T")[0];
+globalStartDate.value = today;
+globalEndDate.value = today;
+
+// Dropdown Stunden
+for (let i = 0; i < 24; i++) {
+    let o = document.createElement("option");
+    o.value = i;
+    o.textContent = i;
+    globalStartHour.appendChild(o.cloneNode(true));
+    globalEndHour.appendChild(o.cloneNode(true));
+}
+
+// Dropdown Minuten
+[0, 15, 30, 45].forEach(m => {
+    let o = document.createElement("option");
+    o.value = m;
+    o.textContent = m.toString().padStart(2,"0");
+    globalStartMinute.appendChild(o.cloneNode(true));
+    globalEndMinute.appendChild(o.cloneNode(true));
+});
+
+// Personenliste rendern
+function renderFeuerwehr() {
+    personList.innerHTML = "";
+    feuerwehr.forEach(person => {
+        const tile = document.createElement("div");
+        tile.className = "person";
+        tile.innerHTML = `<input type="checkbox"><span>${person}</span>`;
+        const cb = tile.querySelector("input");
+
+        tile.addEventListener("click", () => {
+            cb.checked = !cb.checked;
+            cb.checked ? addToSummary(person) : removeFromSummary(person);
+        });
+
+        cb.addEventListener("change", () => {
+            cb.checked ? addToSummary(person) : removeFromSummary(person);
+        });
+
+        personList.appendChild(tile);
+    });
+}
+
+function addExternal() {
+    const name = document.getElementById("external-name").value.trim();
+    if (!name || externe.includes(name)) return;
+
+    externe.push(name);
+    document.getElementById("external-name").value = "";
+    renderExternal();
+    addToSummary(name);
+}
+
+function renderExternal() {
+    externalList.innerHTML = "";
+    externe.forEach(person => {
+        const tile = document.createElement("div");
+        tile.className = "person";
+        tile.innerHTML = `<input type="checkbox" checked><span>${person}</span>`;
+        const cb = tile.querySelector("input");
+
+        tile.addEventListener("click", () => {
+            cb.checked = !cb.checked;
+            cb.checked ? addToSummary(person) : removeFromSummary(person);
+        });
+
+        cb.addEventListener("change", () => {
+            cb.checked ? addToSummary(person) : removeFromSummary(person);
+        });
+
+        externalList.appendChild(tile);
+    });
+}
+
+// Stundenberechnung
+function calcHours(sd, sh, sm, ed, eh, em) {
+    if (!sd || !ed || sh==="" || sm==="" || eh==="" || em==="") return 0;
+
+    const start = new Date(`${sd}T${sh.padStart(2,"0")}:${sm.padStart(2,"0")}:00`);
+    const end = new Date(`${ed}T${eh.padStart(2,"0")}:${em.padStart(2,"0")}:00`);
+
+    return Math.max(0, (end - start) / 3600000);
+}
+
+// Summary
+function addToSummary(person) {
+    if (summaryData[person]) return;
+
+    summaryData[person] = {
+        startDate: globalStartDate.value,
+        startHour: globalStartHour.value,
+        startMinute: globalStartMinute.value,
+        endDate: globalEndDate.value,
+        endHour: globalEndHour.value,
+        endMinute: globalEndMinute.value
+    };
+
+    renderSummary();
+}
+
+function removeFromSummary(person) {
+    delete summaryData[person];
+    renderSummary();
+}
+
+function renderSummary() {
+    selectedList.innerHTML = "";
+    let total = 0;
+
+    for (const [person, t] of Object.entries(summaryData)) {
+        const h = calcHours(t.startDate, t.startHour, t.startMinute, t.endDate, t.endHour, t.endMinute);
+        total += h;
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${h.toFixed(2)}</td>
+            <td><input type="checkbox" checked onchange="removeFromSummary('${person}')"> ${person}</td>
+            <td>
+                <input type="date" value="${t.startDate}" onchange="summaryData['${person}'].startDate=this.value; renderSummary();">
+                <select onchange="summaryData['${person}'].startHour=this.value; renderSummary();">
+                    <option value=""></option>
+                    ${[...Array(24).keys()].map(h => `<option value="${h}" ${h==t.startHour?'selected':''}>${h}</option>`).join("")}
+                </select>:
+                <select onchange="summaryData['${person}'].startMinute=this.value; renderSummary();">
+                    <option value=""></option>
+                    ${[0,15,30,45].map(m => `<option value="${m}" ${m==t.startMinute?'selected':''}>${m}</option>`).join("")}
+                </select>
+            </td>
+
+            <td>
+                <input type="date" value="${t.endDate}" onchange="summaryData['${person}'].endDate=this.value; renderSummary();">
+                <select onchange="summaryData['${person}'].endHour=this.value; renderSummary();">
+                    <option value=""></option>
+                    ${[...Array(24).keys()].map(h => `<option value="${h}" ${h==t.endHour?'selected':''}>${h}</option>`).join("")}
+                </select>:
+                <select onchange="summaryData['${person}'].endMinute=this.value; renderSummary();">
+                    <option value=""></option>
+                    ${[0,15,30,45].map(m => `<option value="${m}" ${m==t.endMinute?'selected':''}>${m}</option>`).join("")}
+                </select>
+            </td>
+        `;
+
+        selectedList.appendChild(tr);
+    }
+
+    totalHoursDiv.textContent = `Gesamtstunden: ${total.toFixed(2)} h`;
+}
+
+renderFeuerwehr();
+renderExternal();
+renderSummary();
+
+// ----------------- PDF EXPORT -----------------
+document.getElementById("pdf-button").addEventListener("click", () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF("p", "mm", "a4");
+
+    doc.setFontSize(18);
+    doc.setTextColor(20, 40, 80);
+    doc.text("FID – PersonalOrga", 105, 15, { align: "center" });
+
+    doc.setFontSize(12);
+    doc.setTextColor(0,0,0);
+    doc.text(`Tätigkeit: ${document.getElementById("activity").value}`, 14, 30);
+    doc.text(`Bearbeiter: ${document.getElementById("operator").value}`, 14, 36);
+
+    // Kopf Zeiten
+    const sd = globalStartDate.value;
+    const sh = globalStartHour.value;
+    const sm = globalStartMinute.value;
+
+    const ed = globalEndDate.value;
+    const eh = globalEndHour.value;
+    const em = globalEndMinute.value;
+
+    doc.text(`Start: ${sd || "-"} ${sh || "--"}:${sm || "--"}`, 14, 44);
+    doc.text(`Ende:  ${ed || "-"} ${eh || "--"}:${em || "--"}`, 14, 50);
+
+    // Tabelle (nur ausgewählte Daten)
+    const rows = [];
+
+    for (const [p, t] of Object.entries(summaryData)) {
+        const start = `${t.startDate} ${t.startHour.padStart(2,"0")}:${t.startMinute.padStart(2,"0")}`;
+        const end = `${t.endDate} ${t.endHour.padStart(2,"0")}:${t.endMinute.padStart(2,"0")}`;
+        const h = calcHours(t.startDate, t.startHour, t.startMinute, t.endDate, t.endHour, t.endMinute);
+
+        rows.push([h.toFixed(2), p, start, end]);
+    }
+
+    doc.autoTable({
+        startY: 60,
+        head: [["Stunden", "Name", "Start", "Ende"]],
+        body: rows,
+        headStyles: { fillColor: [255,165,0], textColor: [0,0,0] },
+        styles: { cellPadding: 3, fontSize: 10 },
+        theme: "grid"
+    });
+
+    doc.save("PersonalOrga.pdf");
+});
+</script>
+
+<!-- PDF LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+
+</body>
+</html>
